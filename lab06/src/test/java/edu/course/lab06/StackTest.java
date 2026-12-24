@@ -58,6 +58,7 @@ class StackTest {
             assertFalse(stack.isEmpty());
             stack.push("second");
             assertEquals(2, stack.size());
+            Stack<Integer> lalala = new Stack<>();
         }
 
         @Test

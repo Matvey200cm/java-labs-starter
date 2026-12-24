@@ -146,4 +146,56 @@ public class Tests {
         assertThrows(IllegalArgumentException.class, () -> prioritizer.pickMoreImportant(null, task("2", 5)));
         assertThrows(IllegalArgumentException.class, () -> prioritizer.pickMoreImportant(task("1", 5), null));
     }
+
+    // --- NoDiscount ---
+
+    @Test
+    void testNoDiscountReturnsOriginalPrice() {
+        NoDiscount policy = new NoDiscount();
+        assertEquals(100.0, policy.apply(100.0));
+        assertEquals(50.5, policy.apply(50.5));
+    }
+
+    // --- PercentDiscount ---
+
+    @Test
+    void testPercentDiscountTwentyPercent() {
+        PercentDiscount policy = new PercentDiscount(20);
+        assertEquals(80.0, policy.apply(100.0));
+    }
+
+    @Test
+    void testPercentDiscountRejectsInvalidPercent() {
+        assertThrows(IllegalArgumentException.class, () -> new PercentDiscount(-1));
+        assertThrows(IllegalArgumentException.class, () -> new PercentDiscount(101));
+    }
+
+    @Test
+    void testPercentDiscountRejectsNegativePrice() {
+        PercentDiscount policy = new PercentDiscount(10);
+        assertThrows(IllegalArgumentException.class, () -> policy.apply(-50.0));
+    }
+
+    // --- PriceCalculator ---
+
+    @Test
+    void testPriceCalculatorWithNoDiscount() {
+        PriceCalculator calculator = new PriceCalculator(new NoDiscount());
+        assertEquals(100.0, calculator.calculatePrice(100.0));
+    }
+
+    @Test
+    void testPriceCalculatorWithPercentDiscount() {
+        PriceCalculator calculator = new PriceCalculator(new PercentDiscount(25));
+        assertEquals(75.0, calculator.calculatePrice(100.0));
+    }
+
+    @Test
+    void testPriceCalculatorSupportsPolicyReplacement() {
+        PriceCalculator calculator = new PriceCalculator(new NoDiscount());
+        assertEquals(100.0, calculator.calculatePrice(100.0));
+
+        calculator = new PriceCalculator(new PercentDiscount(50));
+        assertEquals(50.0, calculator.calculatePrice(100.0));
+    }
 }
